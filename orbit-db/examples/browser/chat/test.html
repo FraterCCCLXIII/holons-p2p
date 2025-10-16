@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BroadcastChannel Test</title>
+</head>
+<body>
+    <h1>BroadcastChannel Test</h1>
+    <p>Open this page in multiple tabs to test cross-tab communication</p>
+    <div id="messages"></div>
+    <input type="text" id="messageInput" placeholder="Type a message...">
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        const channel = new BroadcastChannel('orbitdb-chat');
+        const messagesDiv = document.getElementById('messages');
+        const messageInput = document.getElementById('messageInput');
+
+        channel.addEventListener('message', (event) => {
+            console.log('Received:', event.data);
+            if (event.data.type === 'test-message') {
+                const messageDiv = document.createElement('div');
+                messageDiv.textContent = `Tab ${event.data.tabId}: ${event.data.message}`;
+                messagesDiv.appendChild(messageDiv);
+            }
+        });
+
+        function sendMessage() {
+            const message = messageInput.value;
+            if (message) {
+                channel.postMessage({
+                    type: 'test-message',
+                    message: message,
+                    tabId: Math.random().toString(36).substr(2, 9)
+                });
+                messageInput.value = '';
+            }
+        }
+
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
