@@ -1,173 +1,218 @@
-# OrbitDB
+# Holons P2P Chat Examples
 
-<p align="left">
-  <img src="images/orbit_db_logo_color.png" width="256" />
-</p>
+A collection of peer-to-peer chat applications built with OrbitDB, featuring multiple networking approaches and enhanced browser compatibility.
 
-[![Matrix](https://img.shields.io/matrix/orbit-db%3Amatrix.org)](https://app.element.io/#/room/#orbit-db:matrix.org) [![npm (scoped)](https://img.shields.io/npm/v/%40orbitdb/core)](https://www.npmjs.com/package/@orbitdb/core) [![node-current (scoped)](https://img.shields.io/node/v/%40orbitdb/core)](https://www.npmjs.com/package/@orbitdb/core)
+## 🌟 Features
 
-OrbitDB is a **serverless, distributed, peer-to-peer database**. OrbitDB uses [IPFS](https://ipfs.tech) as its data storage and [Libp2p Pubsub](https://docs.libp2p.io/concepts/pubsub/overview/) to automatically sync databases with peers. It's an eventually consistent database that uses [Merkle-CRDTs](https://arxiv.org/abs/2004.00107) for conflict-free database writes and merges making OrbitDB an excellent choice for p2p and decentralized apps, blockchain applications and [local-first](https://www.inkandswitch.com/local-first/) web applications.
+- **Multiple P2P Implementations**: Original OrbitDB, LibP2P, and Social Network chat
+- **Browser-Compatible**: WebRTC and WebSocket transports with proper polyfills
+- **Real-time Synchronization**: Posts and messages sync across multiple tabs/users
+- **Circuit Relay Support**: NAT traversal for better connectivity
+- **Pubsub Peer Discovery**: Automatic peer discovery and connection
+- **Modern UI**: Clean, responsive interface with dark theme
+- **No Central Servers**: True peer-to-peer networking (LibP2P version)
 
-OrbitDB provides various types of databases for different data models and use cases:
+## 🚀 Quick Start
 
-- **[events](https://github.com/orbitdb/orbitdb/blob/master/API.md#orbitdblognameaddress)**: an immutable (append-only) log with traversable history. Useful for *"latest N"* use cases or as a message queue.
-- **[documents](https://github.com/orbitdb/orbitdb/blob/master/API.md#orbitdbdocsnameaddress-options)**: a document database to which JSON documents can be stored and indexed by a specified key. Useful for building search indices or version controlling documents and data.
-- **[keyvalue](https://github.com/orbitdb/orbitdb/blob/master/API.md#orbitdbkeyvaluenameaddress)**: a key-value database just like your favourite key-value database.
-- **[keyvalue-indexed](https://github.com/orbitdb/orbitdb/blob/master/API.md#orbitdbkeyvaluenameaddress)**: key-value data indexed in a Level key-value database.
+### Prerequisites
 
-All databases are [implemented](https://github.com/orbitdb/orbitdb/tree/main/src/databases/) on top of OrbitDB's [OpLog](https://github.com/orbitdb/orbitdb/tree/main/src/oplog/), an immutable, cryptographically verifiable, operation-based conflict-free replicated data structure ([CRDT](https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type)) for distributed systems. OpLog is formalized in the paper [Merkle-CRDTs](https://arxiv.org/abs/2004.00107). You can also easily extend OrbitDB by [implementing and using a custom data model](https://github.com/orbitdb/orbitdb/blob/main/docs/DATABASES.md#building-a-custom-database) benefitting from the same properties as the default data models provided by the underlying Merkle-CRDTs.
+- Node.js (v16 or higher)
+- Modern web browser with WebRTC support
 
-This is the Javascript implementation and it works both in **Browsers** and **Node.js** with support for Linux, OS X, and Windows.
+### Installation
 
-A Go implementation is developed and maintained by the [Berty](https://github.com/berty) project at [berty/go-orbit-db](https://github.com/berty/go-orbit-db).
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/FraterCCCLXIII/holons-p2p.git
+   cd holons-p2p
+   ```
 
-## Installation
+2. **Install dependencies**
+   ```bash
+   cd examples/browser/chat
+   npm install
+   ```
 
-Install OrbitDB and its dependencies:
+3. **Build and start**
+   ```bash
+   # For Social Network Chat (recommended)
+   npm run build-social && python3 -m http.server 8080
+   
+   # For LibP2P Chat
+   npm run build-libp2p && python3 -m http.server 8080
+   
+   # For Original OrbitDB Chat (requires signaling server)
+   npm run build && python3 -m http.server 8080
+   ```
+
+4. **Open in browser**
+   - Social Network: `http://localhost:8080/social-index.html`
+   - LibP2P Chat: `http://localhost:8080/libp2p-index.html`
+   - Original Chat: `http://localhost:8080/index.html`
+
+## 📱 Chat Applications
+
+### 1. Social Network Chat (Recommended)
+**File**: `examples/browser/chat/social-index.html`
+
+- **Features**: Posts, likes, replies, user avatars
+- **Networking**: WebRTC + Circuit Relay + Pubsub Discovery
+- **Best For**: Social media-like experience with persistent posts
+
+### 2. LibP2P Chat
+**File**: `examples/browser/chat/libp2p-index.html`
+
+- **Features**: Real-time messaging, peer discovery
+- **Networking**: WebRTC + WebSocket + Bootstrap + mDNS + DHT
+- **Best For**: True P2P messaging without central servers
+
+### 3. Original OrbitDB Chat
+**File**: `examples/browser/chat/index.html`
+
+- **Features**: Basic messaging with signaling server
+- **Networking**: WebSocket + Signaling Server
+- **Best For**: Learning OrbitDB basics (requires signaling server)
+
+## 🔧 Technical Details
+
+### Networking Stack
+
+**Social Network & LibP2P Versions:**
+- **WebRTC**: Direct browser-to-browser connections
+- **Circuit Relay**: NAT traversal and connection establishment
+- **Pubsub Discovery**: Automatic peer discovery via Gossipsub
+- **Noise Encryption**: Secure peer-to-peer communication
+- **Mplex**: Stream multiplexing for efficient data transfer
+
+**Original Version:**
+- **WebSocket**: Client-server connections via signaling server
+- **Signaling Server**: Central coordination for peer introduction
+
+### Browser Compatibility Fixes
+
+- **Node.js Polyfills**: Handled `dgram`, `os`, and other Node.js modules
+- **WebSocket Servers**: Removed server creation in browser environment
+- **WebRTC Transport**: Proper circuit relay configuration for browser compatibility
+- **Webpack Configuration**: Optimized for browser builds
+
+### Database Architecture
+
+- **OrbitDB**: Distributed database for data persistence
+- **Events Database**: For chat messages and social posts
+- **Replication**: Automatic synchronization across peers
+- **Conflict Resolution**: Built-in CRDT support
+
+## 🛠️ Development
+
+### Project Structure
+
 ```
-npm install @orbitdb/core helia
-```
-
-### Browser `<script>` tag
-
-OrbitDB can be loaded in the browser using the distributed js file with the `<script/>` tag. OrbitDB is the global namespace and all external functions are available via this namespace:
-
-`<script>/path/to/orbitdb.min.js</script>`
-
-## Quick Start
-
-If you want to get up and running with OrbitDB quickly, install and follow the instructions in the [@orbitdb/quickstart](https://github.com/orbitdb/quickstart) module.
-
-## Usage
-
-If you're using `@orbitdb/core` to develop **browser** or **Node.js** applications, use it as a module with the javascript instance of IPFS.
-
-```javascript
-import { createHelia } from 'helia'
-import { createOrbitDB } from '@orbitdb/core'
-import { gossipsub } from "@chainsafe/libp2p-gossipsub";
-import { identify } from "@libp2p/identify";
-import { createLibp2p } from 'libp2p'
-
-const Libp2pOptions = {
-  services: {
-    pubsub: gossipsub({
-      // neccessary to run a single peer
-      allowPublishToZeroTopicPeers: true
-    }),
-    identify: identify()
-  }
-}
-
-;(async function () {
-  const libp2p = await createLibp2p({ ...Libp2pOptions })
-  const ipfs = await createHelia({libp2p})
-  const orbitdb = await createOrbitDB({ ipfs })
-
-  // Create / Open a database. Defaults to db type "events".
-  const db = await orbitdb.open("hello")
-  
-  const address = db.address
-  console.log(address)
-  // "/orbitdb/zdpuAkstgbTVGHQmMi5TC84auhJ8rL5qoaNEtXo2d5PHXs2To"
-  // The above address can be used on another peer to open the same database
-
-  // Listen for updates from peers
-  db.events.on("update", async entry => {
-    console.log(entry)
-    const all = await db.all()
-    console.log(all)
-  })
-
-  // Add an entry
-  const hash = await db.add("world")
-  console.log(hash)
-
-  // Query
-  for await (const record of db.iterator()) {
-    console.log(record)
-  }
-  
-  await db.close()
-  await orbitdb.stop()
-  await ipfs.stop()
-})()
-
-```
-
-To configure your [IPFS instance](https://github.com/ipfs/helia) for persistency and [Libp2p](https://github.com/libp2p/js-libp2p) to connect to peers, see [Creating a Helia instance](https://github.com/orbitdb/quickstart/blob/main/src/index.js) and the [Default Libp2p Configurations](https://github.com/orbitdb/quickstart/blob/main/src/config/libp2p/index.js) in [@orbitdb/quickstart](https://github.com/orbitdb/quickstart/blob/main/src/config/libp2p/index.js) for examples.
-
-## Documentation
-
-Use the **[Getting Started](https://github.com/orbitdb/orbitdb/blob/main/docs/GETTING_STARTED.md)** guide for an initial introduction to OrbitDB.
-
-You can find more advanced topics in our [docs](https://github.com/orbitdb/orbitdb/blob/main/docs) covering:
-- [Databases](https://github.com/orbitdb/orbitdb/blob/main/docs/DATABASES.md)
-- [Storage](https://github.com/orbitdb/orbitdb/blob/main/docs/STORAGE.md)
-- [Identities](https://github.com/orbitdb/orbitdb/blob/main/docs/IDENTITIES.md)
-- [Access Controllers](https://github.com/orbitdb/orbitdb/blob/main/docs/ACCESS_CONTROLLERS.md)
-- [Connecting Peers](https://github.com/orbitdb/orbitdb/blob/main/docs/CONNECTING_PEERS.md)
-- [Replication](https://github.com/orbitdb/orbitdb/blob/main/docs/REPLICATION.md)
-- [Oplog](https://github.com/orbitdb/orbitdb/blob/main/docs/OPLOG.md)
-- [Encryption](https://github.com/orbitdb/orbitdb/blob/main/docs/ENCRYPTION.md)
-
-### API
-
-See [https://api.orbitdb.org](https://api.orbitdb.org) for the full API documentation.
-
-## Development
-
-### Run Tests
-```sh
-npm run test
-```
-
-### Build
-```sh
-npm run build
+holons-p2p/
+├── src/                           # OrbitDB source code
+├── examples/browser/chat/          # Chat applications
+│   ├── social-index.html          # Social network chat
+│   ├── social-network.js          # Social network implementation
+│   ├── libp2p-index.html          # LibP2P chat
+│   ├── libp2p-chat.js             # LibP2P implementation
+│   ├── index.html                 # Original chat
+│   ├── chat.js                    # Original implementation
+│   └── dist/                      # Built bundles
+├── docs/                          # Documentation
+├── test/                          # Test suites
+└── benchmarks/                   # Performance benchmarks
 ```
 
-### Benchmark
-```sh
-node benchmarks/orbitdb-events.js
+### Building
+
+```bash
+# Build all versions
+npm run build-social    # Social network chat
+npm run build-libp2p    # LibP2P chat
+npm run build           # Original chat
+
+# Development server
+python3 -m http.server 8080
 ```
 
-See [benchmarks/](https://github.com/orbitdb/orbitdb/tree/master/benchmarks) for more benchmarks.
+### Webpack Configurations
 
-### API
+- **`webpack-social.config.js`**: Social network chat with WebRTC
+- **`webpack-libp2p.config.js`**: LibP2P chat with full networking stack
+- **`webpack.config.js`**: Original chat with basic WebSocket
 
-To build the API documentation, run:
+## 🔍 Key Differences
 
-```sh
-npm run build:docs
-```
+| Feature | Social Network | LibP2P | Original |
+|--------|---------------|--------|----------|
+| **Networking** | WebRTC + Circuit Relay | WebRTC + WebSocket + DHT | WebSocket + Signaling |
+| **Discovery** | Pubsub Discovery | Bootstrap + mDNS + DHT | Manual (via server) |
+| **Server Required** | ❌ No | ❌ No | ✅ Yes |
+| **Browser Compatible** | ✅ Yes | ✅ Yes | ✅ Yes |
+| **NAT Traversal** | ✅ Circuit Relay | ✅ DHT + Bootstrap | ❌ No |
+| **Scalability** | High | Very High | Limited |
 
-Documentation is output to ./docs/api.
+## 🐛 Troubleshooting
 
-## Other implementations
+### Common Issues
 
-- Golang: [berty/go-orbit-db](https://github.com/berty/go-orbit-db)
-- Python: [orbitdb/py-orbit-db-http-client](https://github.com/orbitdb/py-orbit-db-http-client)
+1. **"WebRTC is not defined"**
+   - Ensure you're using the latest build
+   - Check browser WebRTC support
 
-If you know of any other repos that ought to be included in this section, please open a PR and add them.
+2. **"Incorrect length" error**
+   - Clear browser cache and reload
+   - Check console for peer discovery logs
 
-## Contributing
+3. **Posts not syncing between tabs**
+   - Wait for peer discovery (10-30 seconds)
+   - Check browser console for connection logs
+   - Ensure both tabs are on the same page
 
-**Take a look at our organization-wide [Contributing Guide](https://github.com/orbitdb/welcome/blob/master/contributing.md).** You'll find most of your questions answered there.
+4. **Port 8080 already in use**
+   ```bash
+   lsof -ti:8080 | xargs kill
+   ```
 
-If you want to code but don't know where to start, check out the issues labelled ["help wanted"](https://github.com/orbitdb/orbitdb/issues?q=is%3Aopen+is%3Aissue+label%3A%22help+wanted%22+sort%3Areactions-%2B1-desc).
+### Debug Mode
 
-## Sponsors
+Enable detailed logging by opening browser console (F12) to see:
+- Peer discovery events
+- Connection attempts
+- Database synchronization
+- WebRTC connection status
 
-The development of OrbitDB has been sponsored by:
+## 📚 Documentation
 
-* [Protocol Labs](https://protocol.ai/)
-* [Haja Networks](https://haja.io)
-* [Maintainer Mountaineer](https://maintainer.io)
-* [OrbitDB Open Collective](https://opencollective.com/orbitdb)
+- [OrbitDB Documentation](docs/)
+- [Getting Started Guide](docs/GETTING_STARTED.md)
+- [Connecting Peers](docs/CONNECTING_PEERS.md)
+- [Database Types](docs/DATABASES.md)
 
-If you want to sponsor developers to work on OrbitDB, please donate to our [OrbitDB Open Collective](https://opencollective.com/orbitdb) or reach out to [@haadcode](https://github.com/haadcode).
+## 🤝 Contributing
 
-## License
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test across different browsers
+5. Submit a pull request
 
-[MIT](LICENSE) © 2015-2023 Protocol Labs Inc., Haja Networks Oy, OrbitDB Community
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- [OrbitDB](https://github.com/orbitdb/orbit-db) - Distributed database
+- [LibP2P](https://libp2p.io/) - Modular networking stack
+- [Helia](https://github.com/ipfs/helia) - IPFS implementation
+- [WebRTC](https://webrtc.org/) - Real-time communication
+
+## 🔗 Links
+
+- **Repository**: https://github.com/FraterCCCLXIII/holons-p2p
+- **Live Demo**: [Coming Soon]
+- **Documentation**: [docs/](docs/)
+
+---
+
+**Built with ❤️ for the decentralized web**
